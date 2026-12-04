@@ -1,0 +1,454 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* One flat grey page. The records are the only heavy thing on it. */
+:root {
+  --page: #e9e7f0;
+  --raised: #f6f5fa;
+  --ring: #d9d6e4;
+  --ink: #101010;
+  --mute: #646562;
+  --line: rgb(40 30 90 / 0.13);
+  --accent: #3d4dff;
+  --hot: #e0352b;
+  --font: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  --deck-w: min(calc((100vw - 46px) / 2), calc((100vh - 360px) / 1));
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Interface words go lowercase. Sentences you have to read keep their capitals. */
+.app { min-height: 100%; display: flex; flex-direction: column; text-transform: lowercase; }
+.app p, .app dd, .app td, .app li > span:not([class]), .context-tip, .toast, .lesson-name span, .tour-card p, .lesson-goal ul { text-transform: none; }
+
+button, select, input { font: inherit; text-transform: inherit; accent-color: var(--accent); }
+select { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.silk { font-size: 12px; color: var(--mute); user-select: none; }
+
+/* ---- top bar ---- */
+.topbar { display: flex; align-items: center; gap: 28px; height: 50px; padding: 0 20px; }
+.brand { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+.topbar nav { display: flex; gap: 2px; }
+.topbar button { white-space: nowrap; background: none; border: 0; color: var(--mute); padding: 6px 9px; cursor: pointer; font-size: 15px; }
+.topbar button:hover { color: var(--ink); }
+.topbar button[aria-pressed='true'] { color: var(--accent); }
+.topbar button:disabled { opacity: 0.45; cursor: default; }
+.topbar button[aria-current='page'] { color: var(--ink); font-weight: 600; }
+.topbar-tools { margin-left: auto; display: flex; gap: 2px; }
+
+/* ---- booth ---- */
+/* Hardware is handled, not read: a drag must never become a text selection. */
+.booth, .crate-dock { -webkit-user-select: none; user-select: none; }
+.crate-dock input { -webkit-user-select: text; user-select: text; }
+.booth {
+  display: grid;
+  grid-template-columns: var(--deck-w) var(--deck-w);
+  justify-content: center;
+  gap: 10px;
+  padding: 2px 12px 6px;
+  align-items: stretch;
+}
+
+.deck-unit { min-width: 0; }
+.deck-over { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.deck-meta { display: flex; align-items: flex-end; gap: 10px; height: 52px; padding: 0 12px 4px; }
+.deck-sleeve { width: 44px; height: 44px; object-fit: cover; display: block; flex: none; }
+.deck-sleeve-empty { background: var(--ring); }
+.deck-title { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.deck-title strong { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-title span { font-size: 13px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-title a { color: var(--accent); }
+.deck-readout { display: flex; gap: 10px; align-items: baseline; flex: none; }
+.lcd { font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; }
+.lcd-small { font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+
+/* The deck is drawn in container units, so it scales as one object. */
+/* The platter sits in the top padding, so the controls always start below the progress bar. */
+.deck { position: relative; padding-top: 81%; container-type: inline-size; touch-action: none; }
+.deck-letter { display: none; }
+
+.platter-zone { position: absolute; left: 3.5cqw; top: 2.5cqw; width: 72cqw; height: 72cqw; border-radius: 50%; cursor: grab; touch-action: none; user-select: none; }
+.platter-zone:active { cursor: grabbing; }
+
+.platter { position: absolute; inset: 0; border-radius: 50%; background: var(--ring); }
+.strobe { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); opacity: 0.5; pointer-events: none; }
+.strobe circle { will-change: transform; }
+
+.slipmat { position: absolute; inset: 5%; border-radius: 50%; background: var(--page); }
+
+.record { position: absolute; inset: 5%; border-radius: 50%; will-change: transform; background: radial-gradient(closest-side, #000 0 55%, #1b1b1b 55.2% 55.5%, #000 55.7% 72%, #1b1b1b 72.2% 72.5%, #000 72.7%); }
+.record-label { position: absolute; inset: 31.5%; border-radius: 50%; overflow: hidden; background: var(--ring); }
+.record-label img, .record-picture { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.record-picture { position: absolute; inset: 1.5%; width: 97%; height: 97%; border-radius: 50%; }
+.record-sticker { position: absolute; top: 3%; left: 49.6%; width: 0.8%; height: 5%; background: #fff; }
+
+.spindle { position: absolute; left: 50%; top: 50%; width: 1cqw; height: 1cqw; margin: -0.5cqw; border-radius: 50%; background: var(--page); pointer-events: none; }
+
+.strobe-lamp { position: absolute; left: 3cqw; top: 71cqw; width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: var(--ring); }
+.strobe-lamp[data-lit] { background: var(--accent); }
+
+/* A single blue line. It has to read on black vinyl and on the grey page. */
+.tonearm { position: absolute; left: 0; top: 0; width: 100cqw; height: 100cqw; pointer-events: none; }
+
+.pitch-section { position: absolute; right: 2cqw; top: 26cqw; width: 12cqw; height: 49cqw; display: flex; flex-direction: column; align-items: center; gap: 0.4cqw; }
+.pitch-fader { flex: 1; width: 100%; }
+.pitch-ticks { position: absolute; left: 22%; right: 22%; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.pitch-ticks span { height: 1px; }
+.pitch-ticks .pitch-zero { background: var(--ink); }
+.pitch-value { min-height: 1.3em; }
+
+.fader { position: relative; cursor: pointer; touch-action: none; }
+.fader-slot { position: absolute; background: var(--ink); opacity: 0.3; }
+.fader-vertical .fader-slot { left: 50%; top: 0; bottom: 0; width: 1px; }
+.fader-horizontal .fader-slot { top: 50%; left: 0; right: 0; height: 1px; }
+.fader-cap { position: absolute; background: var(--ink); border-radius: 2px; cursor: grab; }
+.fader-vertical .fader-cap { left: 50%; width: 52%; max-width: 30px; height: 11px; transform: translate(-50%, -50%); }
+.fader-horizontal .fader-cap { top: 50%; height: 62%; width: 11px; transform: translate(-50%, -50%); }
+
+/* Controls are words in a row. Whatever is switched on turns blue. */
+.deck-controls { position: relative; margin: 0 2cqw 1.2cqw; display: flex; flex-wrap: wrap; gap: 0.6cqw 1.1cqw; align-items: center; }
+.start-stop { order: -1; min-height: 28px; height: 5.8cqw; padding: 0 2.6cqw; color: var(--page); background: var(--ink); border: 0; border-radius: 99px; font-size: max(13px, 2.5cqw); font-weight: 500; cursor: pointer; }
+.start-stop[aria-pressed='true'] { background: var(--accent); color: #fff; }
+
+.btn-group { display: inline-flex; gap: 0; align-items: center; }
+.hw-btn, .hw-select { min-height: 24px; height: 4.8cqw; padding: 0 0.7cqw; color: var(--mute); background: none; border: 0; font-size: max(12px, 2.3cqw); cursor: pointer; touch-action: none; }
+.hw-select { appearance: none; }
+.hw-btn-sm { width: 4cqw; min-width: 20px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.hw-btn:hover, .hw-select:hover { color: var(--ink); }
+.hw-btn[aria-pressed='true'] { color: var(--accent); font-weight: 600; }
+
+.needle-strip { position: absolute; left: 3.5cqw; width: 72cqw; top: 75.8cqw; height: 2.6cqw; min-height: 10px; cursor: crosshair; overflow: hidden; background: rgb(0 0 0 / 0.05); border-radius: 2px; }
+.needle-mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); }
+.needle-cue { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--hot); }
+.needle-wave { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.32; }
+
+.bandcamp-player { display: block; width: 100%; height: 42px; margin-top: 4px; border: 0; }
+
+.phase-meter { grid-column: 1 / -1; justify-self: center; width: min(420px, 100%); display: flex; flex-direction: column; gap: 3px; }
+.phase-scale { position: relative; height: 9px; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+.phase-scale::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--ink); }
+.phase-marker { position: absolute; top: 0; bottom: 0; width: 9px; margin-left: -4px; left: 50%; border-radius: 50%; background: var(--accent); }
+.phase-text { font-size: 12px; color: var(--mute); text-align: center; min-height: 1.3em; }
+
+/* The control a lesson is about. Motion stays out of it on purpose. */
+.tour-lit { outline: 2px solid var(--accent); outline-offset: 3px; position: relative; z-index: 2; }
+.platter-zone.tour-lit { position: absolute; }
+.pitch-fader.tour-lit, .fader.tour-lit { position: relative; }
+
+.context-tip { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); max-width: 720px; padding: 2px 10px; font-size: 13px; color: var(--page); background: var(--ink); border-radius: 99px; pointer-events: none; z-index: 20; min-height: 0; }
+.context-tip:empty { display: none; }
+
+@media (max-width: 1080px) {
+  :root { --deck-w: calc((100vw - 34px) / 2); }
+  .booth { grid-template-columns: var(--deck-w) var(--deck-w); }
+}
+
+@media (max-width: 680px) {
+  :root { --deck-w: calc(100vw - 24px); }
+  .booth { grid-template-columns: var(--deck-w); }
+  .topbar { gap: 8px; padding: 0 8px; overflow-x: auto; }
+  .brand { display: none; }
+  .deck { touch-action: pan-y; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+
+/* ---- record decks ----
+   Two soft pastel bodies on a pale lilac page, each with its own colour so you
+   always know which deck is which. They sit raised off the page; the wells
+   (the fader slot) are pressed into them. The black records stay the
+   heaviest thing in view. */
+.booth.booth { grid-template-columns: repeat(2, minmax(0, 580px)); gap: 28px; padding: 14px 20px 26px; }
+
+.rec {
+  --tint-hi: #f5f3fd; --tint-lo: #e4e0f6; --deck-ink: #26215a; --deck-accent: #5a52d6; --deck-soft: #d6d1f3;
+  --shade: 52 40 120;
+  position: relative; color: var(--deck-ink);
+  background: linear-gradient(165deg, var(--tint-hi) 0%, var(--tint-lo) 100%);
+  border-radius: 22px; padding: 18px 20px 16px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(var(--shade) / 0.06),
+    0 1px 2px rgb(var(--shade) / 0.08),
+    0 10px 20px -10px rgb(var(--shade) / 0.18),
+    0 30px 60px -28px rgb(var(--shade) / 0.38);
+  transition: filter 200ms ease;
+}
+.rec-B {
+  --tint-hi: #f1faf6; --tint-lo: #d8efe5; --deck-ink: #123d30; --deck-accent: #1f9a6c; --deck-soft: #c4e6d6;
+  --shade: 20 80 60;
+}
+.rec.deck-over { outline: 2px solid var(--deck-accent); outline-offset: 4px; }
+.rec-muted .disc { filter: saturate(0.4) opacity(0.6); }
+.rec-muted-note { font-size: 12px; color: rgb(var(--shade) / 0.6); }
+
+.rec-head { display: flex; align-items: flex-start; gap: 16px; min-height: 44px; }
+.rec .deck-title strong { font-size: 18px; color: var(--deck-ink); }
+.rec .deck-title span { font-size: 13px; color: rgb(var(--shade) / 0.62); }
+.rec .deck-title a { color: var(--deck-accent); }
+.rec-tempo { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; line-height: 1.15; }
+.rec-bpm { font-size: 13px; color: rgb(var(--shade) / 0.6); }
+.rec-bpm > span { font-size: 24px; font-weight: 500; color: var(--deck-ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.rec-bpm-row { display: inline-flex; align-items: center; gap: 10px; }
+.rec-bpm-empty > span { color: rgb(var(--shade) / 0.22); }
+.rec-time { display: flex; gap: 10px; font-size: 13px; color: rgb(var(--shade) / 0.6); font-variant-numeric: tabular-nums; }
+
+/* Controls are hardware keys: crisp, slightly raised, small radius, an LED where a key has a state. */
+.rec-btn, .rec .nudge-btn, .rec-tap {
+  height: 34px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid rgb(var(--shade) / 0.16); border-radius: 6px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.7));
+  color: var(--deck-ink); font-size: 13px; font-weight: 500; letter-spacing: 0.01em; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+  box-shadow: 0 1px 0 rgb(var(--shade) / 0.1), inset 0 1px 0 #fff;
+  transition: background-color 80ms ease, box-shadow 80ms ease, border-color 80ms ease;
+}
+.rec-btn:hover, .rec .nudge-btn:hover, .rec-tap:hover { border-color: rgb(var(--shade) / 0.32); }
+.rec-btn:active, .rec .nudge-btn:active, .rec-tap:active { background: rgb(var(--shade) / 0.06); box-shadow: inset 0 1px 2px rgb(var(--shade) / 0.18); }
+.rec .nudge-btn { touch-action: none; min-width: 74px; }
+.rec .nudge-btn:active { background: var(--deck-accent); border-color: var(--deck-accent); color: #fff; }
+.rec-tap { height: 30px; min-width: 64px; padding: 0 12px; font-weight: 600; }
+
+/* Status light: grey when off, the deck colour with a soft glow when on. */
+.led { width: 6px; height: 6px; flex: none; border-radius: 50%; background: rgb(var(--shade) / 0.18); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.15); }
+.rec-solo[aria-pressed='true'] .led { background: var(--deck-accent); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7), 0 0 8px var(--deck-accent); }
+.rec-solo[aria-pressed='true'] { border-color: var(--deck-accent); }
+.rec-bpm-row:has(.rec-bpm:not(.rec-bpm-empty)) .rec-tap .led { background: var(--deck-accent); box-shadow: 0 0 6px var(--deck-accent); }
+
+/* Push and pull read as one two-way control. */
+.rec .deck-nudge { display: inline-flex; gap: 0; }
+.rec .deck-nudge .nudge-btn:first-child { border-radius: 6px 0 0 6px; }
+.rec .deck-nudge .nudge-btn:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+
+/* Track bar: a slim timeline, no waveform. The hit area is taller than what you see. */
+.trackbar { position: relative; height: 22px; margin-top: 12px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.trackbar-empty { cursor: default; opacity: 0.5; }
+.trackbar-rail { position: relative; width: 100%; height: 6px; border-radius: 3px; overflow: hidden;
+  background: rgb(var(--shade) / 0.12); box-shadow: inset 0 1px 2px rgb(var(--shade) / 0.2); }
+.trackbar:hover .trackbar-rail { height: 8px; }
+/* The played part is a shadow cast to the left of the playhead, so one element draws both. */
+.trackbar-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--deck-ink); box-shadow: -2000px 0 0 2000px var(--deck-accent); }
+.trackbar-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: rgb(255 255 255 / 0.7); z-index: 1; }
+.trackbar-cue { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #ff5c7a; z-index: 2; }
+.trackbar-hover { position: absolute; bottom: 100%; transform: translateX(-50%); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-variant-numeric: tabular-nums; color: #fff; background: var(--deck-ink); pointer-events: none; white-space: nowrap; }
+.trackbar:focus-visible { outline: 2px solid var(--deck-accent); outline-offset: 2px; border-radius: 4px; }
+
+/* record + pitch */
+.rec-body { display: grid; grid-template-columns: 1fr 64px; gap: 18px; align-items: stretch; margin-top: 18px; }
+
+.disc { transition: box-shadow 120ms ease; }
+.disc { position: relative; width: min(100cqw, 100cqh, 560px); justify-self: center; align-self: center; aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: none; user-select: none;
+  box-shadow: 0 2px 3px rgb(var(--shade) / 0.3), 0 22px 40px -14px rgb(var(--shade) / 0.6); }
+.disc-grab, .disc-flick { cursor: grabbing; }
+/* Grabbed: the record sits down a touch under the hand. */
+.disc-grab { box-shadow: 0 1px 2px rgb(var(--shade) / 0.35), 0 12px 24px -12px rgb(var(--shade) / 0.55); }
+.disc-spin { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; will-change: transform; background: #0c0c0e; }
+.disc-grooves { position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 34%, rgb(255 255 255 / 0.05) 34.4%, transparent 35% 95.5%, rgb(255 255 255 / 0.06) 96%, transparent 97%),
+    repeating-radial-gradient(circle, #0e0e10 0 1.5px, #131316 1.5px 3px); }
+.disc-label { position: absolute; inset: 33%; border-radius: 50%; overflow: hidden; background: var(--deck-soft); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6); }
+.disc-label img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.disc-label-blank { position: absolute; inset: 0; background: radial-gradient(circle, var(--tint-hi), var(--deck-soft)); }
+/* The highlight belongs to the room, not the record, so it stays put while the record turns. */
+.disc-sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 30deg, transparent 0deg, rgb(255 255 255 / 0.11) 22deg, transparent 50deg, transparent 180deg, rgb(255 255 255 / 0.07) 205deg, transparent 235deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 33.5%, #000 34%); mask: radial-gradient(circle, transparent 0 33.5%, #000 34%); }
+.disc-hole { position: absolute; left: 50%; top: 50%; width: 2.6%; height: 2.6%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--tint-lo); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.5); pointer-events: none; }
+.disc-empty .disc-spin { background: #1a1a1d; }
+.disc-grab .disc-spin { filter: brightness(0.92); }
+.disc-flick .disc-spin { filter: brightness(1.08); }
+
+.rec .pitch-section { position: static; width: 64px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.rec .pitch-fader { flex: 1; width: 100%; min-height: 0; }
+/* A slim groove cut into the body. */
+.rec .fader-slot { left: 58%; width: 4px; margin-left: -2px; border-radius: 2px; opacity: 1; background: rgb(var(--shade) / 0.22); box-shadow: inset 0 1px 2px rgb(var(--shade) / 0.45), 0 1px 0 rgb(255 255 255 / 0.9); }
+/* Graphite cap with grip ridges and a white index line. */
+.rec .fader-vertical .fader-cap {
+  left: 58%; width: 40px; max-width: none; height: 28px; border-radius: 3px; cursor: grab;
+  background:
+    linear-gradient(180deg, transparent 0 46%, #fff 46% 54%, transparent 54%) center / 100% 100% no-repeat,
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #4a4a55, #26262e 55%, #1b1b21);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 2px 2px rgb(0 0 0 / 0.25), 0 8px 14px -6px rgb(var(--shade) / 0.55);
+}
+.rec .fader-vertical .fader-cap::after { content: none; }
+.rec .pitch-ticks { left: 30%; right: 0; }
+.rec .pitch-ticks span { margin: 0 34% 0 30%; background: rgb(var(--shade) / 0.2); height: 1px; }
+.rec .pitch-ticks .pitch-major { margin: 0 22% 0 18%; background: rgb(var(--shade) / 0.38); }
+.rec .pitch-ticks .pitch-zero { margin: 0 8% 0 4%; height: 2px; background: var(--deck-accent); }
+.pitch-scale { position: absolute; left: 0; top: 0; bottom: 0; width: 26%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; pointer-events: none;
+  font-size: 10px; line-height: 1; color: rgb(var(--shade) / 0.55); font-variant-numeric: tabular-nums; }
+.pitch-scale span { transform: translateY(-50%); }
+.pitch-scale span:first-child { transform: none; }
+.pitch-scale span:last-child { transform: translateY(0); }
+.pitch-scale span:nth-child(2) { color: var(--deck-accent); font-weight: 600; }
+.rec-pitch { min-width: 58px; padding: 3px 6px; border-radius: 4px; text-align: center; font-size: 12px; color: var(--deck-ink); font-variant-numeric: tabular-nums;
+  background: rgb(255 255 255 / 0.55); box-shadow: inset 0 1px 2px rgb(var(--shade) / 0.14); }
+
+/* controls */
+.rec-controls { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgb(var(--shade) / 0.1); }
+.rec-spacer { flex: 1; }
+.rec-play { width: 54px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 7px; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--deck-ink) 88%, #fff), var(--deck-ink)); color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 0 rgb(0 0 0 / 0.2), 0 6px 12px -6px rgb(var(--shade) / 0.6); transition: background-color 120ms ease; }
+.rec-play:active { box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35); }
+.rec-play[aria-pressed='true'] { background: linear-gradient(180deg, color-mix(in srgb, var(--deck-accent) 85%, #fff), var(--deck-accent)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 0 0 3px rgb(255 255 255 / 0.6), 0 6px 16px -6px var(--deck-accent); }
+
+.rec-source { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgb(var(--shade) / 0.12); }
+.rec-source p { margin: 0 0 6px; font-size: 12px; color: rgb(var(--shade) / 0.6); }
+.rec .bandcamp-player { margin: 0; border-radius: 8px; }
+
+@media (max-width: 680px) {
+  .booth.booth { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 10px 12px 18px; }
+  .rec-body { grid-template-columns: 1fr 56px; }
+  .rec-controls { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disc-spin { will-change: auto; }
+  .rec, .rec-btn, .rec .nudge-btn, .rec-tap, .rec-play { transition: none; }
+}
+
+/* How to play */
+.howto-btn { display: inline-flex; align-items: center; gap: 8px; }
+.howto-i { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1.5px solid currentColor; font-size: 12px; font-weight: 700; font-style: italic; font-family: Georgia, serif; text-transform: none; }
+.howto { max-width: 520px; }
+.howto-lead { margin: 4px 0 14px; color: var(--mute); }
+.howto-steps { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 8px; list-style: decimal; }
+.howto-steps, .howto-steps *, .howto-lead { text-transform: none; }
+.howto-steps li::marker { color: var(--mute); font-variant-numeric: tabular-nums; }
+.howto-steps strong { font-weight: 600; }
+.howto-keys { margin-top: 12px; }
+.howto-keys summary { cursor: pointer; color: var(--mute); }
+
+/* ---- one screen, any screen ----
+   In the booth the page is exactly one screen tall: top bar, decks, crate row.
+   The decks take whatever height is left, and each record measures the space
+   inside its own deck (container units), so nothing is guessed from the window. */
+.app-fit { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.app-fit .topbar { flex: none; }
+.app-fit .crate-dock { flex: none; margin-top: 0; }
+.app-fit .booth.booth { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; align-content: stretch; }
+.app-fit .rec { display: flex; flex-direction: column; min-height: 0; }
+.app-fit .rec-head, .app-fit .trackbar, .app-fit .rec-controls, .app-fit .rec-source { flex: none; }
+.app-fit .rec-body { flex: 1 1 auto; min-height: 0; }
+.disc-wrap { min-width: 0; min-height: 0; container-type: size; display: grid; place-items: center; }
+.app-fit .rec .pitch-section { min-height: 0; }
+
+/* Short screens: tighter spacing and a smaller crate row before anything has to shrink. */
+@media (max-height: 820px) {
+  .app-fit .booth.booth { padding-top: 8px; padding-bottom: 12px; }
+  .app-fit .rec { padding: 14px 16px 12px; }
+  .app-fit .rec-body { margin-top: 10px; }
+  .app-fit .rec-controls { margin-top: 12px; padding-top: 10px; }
+  .app-fit .crate-row { padding-top: 6px; }
+  .app-fit .crate-sleeve, .app-fit .crate-sleeve .sleeve-art { width: 84px; }
+  .app-fit .crate-sleeve .sleeve-art { height: 84px; }
+  .app-fit .sleeve-load { top: 54px; }
+  .app-fit .crate-dock { padding-bottom: 10px; }
+}
+@media (max-height: 660px) {
+  .app-fit .crate-sleeve-text { display: none; }
+  .app-fit .crate-sleeve, .app-fit .crate-sleeve .sleeve-art { width: 70px; }
+  .app-fit .crate-sleeve .sleeve-art { height: 70px; }
+  .app-fit .sleeve-load { top: 40px; }
+}
+
+/* Phones: two compact decks stacked, both on screen with the crate. */
+@media (max-width: 680px) {
+  .app-fit .booth.booth { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 6px 10px 8px; }
+  .app-fit .rec { padding: 10px 12px; border-radius: 16px; }
+  .app-fit .rec-head { min-height: 0; gap: 8px; }
+  .app-fit .rec .deck-title strong { font-size: 15px; }
+  .app-fit .rec .deck-title span, .app-fit .rec-time { font-size: 11px; }
+  .app-fit .rec-bpm > span { font-size: 18px; }
+  .app-fit .rec-tap { height: 28px; min-width: 52px; }
+  .app-fit .trackbar { margin-top: 4px; height: 18px; }
+  .app-fit .rec-body { grid-template-columns: 1fr 44px; gap: 10px; margin-top: 4px; }
+  .app-fit .rec .pitch-section { width: 44px; gap: 4px; }
+  .app-fit .pitch-scale { display: none; }
+  .app-fit .rec .fader-slot, .app-fit .rec .fader-vertical .fader-cap { left: 50%; }
+  .app-fit .rec .fader-vertical .fader-cap { width: 34px; height: 22px; }
+  .app-fit .rec-pitch { min-width: 0; font-size: 11px; padding: 2px 4px; }
+  .app-fit .rec-controls { flex-wrap: nowrap; gap: 6px; margin-top: 6px; padding-top: 6px; }
+  .app-fit .rec-play { width: 44px; height: 34px; }
+  .app-fit .rec-btn, .app-fit .rec .nudge-btn { height: 32px; padding: 0 10px; font-size: 12px; }
+  .app-fit .rec .nudge-btn { min-width: 0; }
+  .app-fit .rec-muted-note { display: none; }
+  .app-fit .rec-source p { display: none; }
+  .app-fit .rec-source { margin-top: 6px; padding-top: 6px; }
+  .app-fit .crate-tools { padding: 0 10px; }
+  .app-fit .crate-search, .app-fit .crate-bandcamp { display: none; }
+  .app-fit .crate-row { padding: 6px 10px 2px; gap: 8px; }
+  .app-fit .crate-sleeve-text { display: none; }
+  .app-fit .crate-sleeve, .app-fit .crate-sleeve .sleeve-art { width: 64px; }
+  .app-fit .crate-sleeve .sleeve-art { height: 64px; }
+  .app-fit .sleeve-load { top: 34px; }
+  .app-fit .crate-dock { padding: 4px 0 8px; }
+  .howto-btn { white-space: nowrap; }
+  /* One line of crate tools: genres scroll, the rest waits for a bigger screen. */
+  .app-fit .crate-tools { flex-wrap: nowrap; }
+  .app-fit .crate-genres { flex-basis: auto; }
+  .app-fit .crate-actions { display: none; }
+  /* On touch the sleeve shows only its load buttons, small enough not to cover each other. */
+  .app-fit .sleeve-marks, .app-fit .sleeve-links { display: none; }
+  .app-fit .sleeve-load button { width: 26px; height: 22px; font-size: 11px; }
+  /* BPM and tap share the title row; the track bar stands in for the clock. */
+  .app-fit .rec-tempo { flex-direction: row; align-items: center; gap: 8px; }
+  .app-fit .rec-time { display: none; }
+}
+
+/* Short, wide screens (a phone on its side): controls move into a column beside
+   the record, so the record keeps the height it needs. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .app-fit .topbar { height: 40px; }
+  .app-fit .booth.booth { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 10px; padding: 4px 10px 6px; }
+  .app-fit .crate-search, .app-fit .crate-bandcamp { display: none; }
+  .app-fit .rec {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: 'head head' 'bar bar' 'body controls'; column-gap: 10px;
+    padding: 8px 12px 10px; border-radius: 16px;
+  }
+  .app-fit .rec-head { grid-area: head; min-height: 0; gap: 8px; }
+  .app-fit .trackbar { grid-area: bar; margin-top: 2px; height: 16px; }
+  .app-fit .rec-body { grid-area: body; margin-top: 4px; grid-template-columns: 1fr 40px; gap: 8px; }
+  .app-fit .rec-controls { grid-area: controls; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; margin: 4px 0 0; padding: 0 0 0 10px; border-top: 0; border-left: 1px solid rgb(var(--shade) / 0.1); }
+  .app-fit .rec-spacer, .app-fit .rec-muted-note, .app-fit .rec-time, .app-fit .pitch-scale, .app-fit .rec-source p { display: none; }
+  .app-fit .rec-play { width: 100%; height: 32px; }
+  .app-fit .rec-btn, .app-fit .rec .nudge-btn { height: 28px; padding: 0 8px; font-size: 12px; min-width: 0; }
+  .app-fit .rec .deck-nudge .nudge-btn { flex: 1; }
+  .app-fit .rec .deck-title strong { font-size: 14px; }
+  .app-fit .rec .deck-title span { font-size: 11px; }
+  .app-fit .rec-tempo { flex-direction: row; align-items: center; gap: 6px; }
+  .app-fit .rec-bpm > span { font-size: 16px; }
+  .app-fit .rec-tap { height: 26px; min-width: 48px; }
+  .app-fit .rec .pitch-section { width: 40px; gap: 4px; }
+  .app-fit .rec .fader-slot, .app-fit .rec .fader-vertical .fader-cap { left: 50%; }
+  .app-fit .rec .fader-vertical .fader-cap { width: 32px; height: 18px; }
+  .app-fit .rec-pitch { min-width: 0; font-size: 10px; padding: 1px 3px; }
+  .app-fit .crate-actions, .app-fit .sleeve-marks, .app-fit .sleeve-links, .app-fit .crate-sleeve-text { display: none; }
+  .app-fit .crate-tools { flex-wrap: nowrap; padding: 0 10px; }
+  .app-fit .crate-row { padding: 4px 10px 0; gap: 8px; }
+  .app-fit .crate-sleeve, .app-fit .crate-sleeve .sleeve-art { width: 52px; }
+  .app-fit .crate-sleeve .sleeve-art { height: 52px; }
+  .app-fit .sleeve-load { top: 26px; }
+  .app-fit .sleeve-load button { width: 22px; height: 20px; font-size: 10px; }
+  .app-fit .crate-dock { padding: 2px 0 6px; }
+}
