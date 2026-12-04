@@ -3,35 +3,56 @@ import { getEngine } from '../audio/AudioEngine';
 import { useAcademy } from '../stores/academyStore';
 import { KEY_LABELS, useSettings } from '../stores/settingsStore';
 import type { KeyAction } from '../stores/settingsStore';
-import { bridgeInstalled } from '../library/bandcampBridge';
+import { ADDON_STORE_URL, bridgeInstalled } from '../library/bandcampBridge';
 import { ACADEMY_VISIBLE, useUi } from '../stores/uiStore';
 
-/** Browsers do not let a page install an add-on, so this walks through doing it once. */
+/** Phones and tablets cannot run browser add-ons, so they are never asked. */
+const canRunAddOns = () => !matchMedia('(pointer: coarse)').matches && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const onThisComputer = () => location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+/** Browsers do not let a page install an add-on, so this offers the store page, or the developer steps on a local copy. */
 export function AddOnPrompt() {
   const welcomed = useSettings((s) => s.welcomed);
   const dismissed = useSettings((s) => s.addOnDismissed);
   const setDismissed = useSettings((s) => s.setAddOnDismissed);
   const showToast = useUi((s) => s.showToast);
   const inTest = new URLSearchParams(location.search).has('e2e');
-  if (bridgeInstalled() || inTest || !welcomed || dismissed) return null;
+  if (bridgeInstalled() || inTest || !welcomed || dismissed || !canRunAddOns()) return null;
 
   const copy = () => void navigator.clipboard.writeText(__EXTENSION_DIR__).then(() => showToast('Folder path copied.'));
+  const local = onThisComputer();
 
   return (
     <div className="welcome" role="dialog" aria-modal="true" aria-label="Install the Bandcamp add-on" data-testid="add-on-prompt">
       <div className="welcome-card">
         <h1>One add-on, then Bandcamp records run on the decks.</h1>
-        <p>The pitch fader will set the speed of Bandcamp's own player. Browsers don't let a site install add-ons, so this is one quick job in Chrome or Edge.</p>
-        <ol className="add-on-steps">
-          <li>Open <kbd>chrome://extensions</kbd> or <kbd>edge://extensions</kbd> in a new tab.</li>
-          <li>Turn on Developer mode.</li>
-          <li>Choose Load unpacked, then pick this folder: <button type="button" className="ink-btn ink-quiet" onClick={copy}>{__EXTENSION_DIR__}</button></li>
-          <li>Come back here and reload.</li>
-        </ol>
-        <div className="welcome-actions">
-          <button type="button" className="ink-btn ink-solid welcome-btn" onClick={() => location.reload()}>I've installed it</button>
-          <button type="button" className="ink-btn welcome-btn" data-testid="add-on-later" onClick={() => setDismissed(true)}>Not now</button>
-        </div>
+        <p>The pitch fader sets the speed of Bandcamp's own player. The sound stays in Bandcamp's player; the add-on never copies it.</p>
+        {ADDON_STORE_URL && !local ? (
+          <div className="welcome-actions">
+            <a className="ink-btn ink-solid welcome-btn" href={ADDON_STORE_URL} target="_blank" rel="noreferrer">Add to Chrome</a>
+            <button type="button" className="ink-btn welcome-btn" data-testid="add-on-later" onClick={() => setDismissed(true)}>Not now</button>
+          </div>
+        ) : local ? (
+          <>
+            <ol className="add-on-steps">
+              <li>Open <kbd>chrome://extensions</kbd> or <kbd>edge://extensions</kbd> in a new tab.</li>
+              <li>Turn on Developer mode.</li>
+              <li>Choose Load unpacked, then pick this folder: <button type="button" className="ink-btn ink-quiet" onClick={copy}>{__EXTENSION_DIR__}</button></li>
+              <li>Come back here and reload.</li>
+            </ol>
+            <div className="welcome-actions">
+              <button type="button" className="ink-btn ink-solid welcome-btn" onClick={() => location.reload()}>I've installed it</button>
+              <button type="button" className="ink-btn welcome-btn" data-testid="add-on-later" onClick={() => setDismissed(true)}>Not now</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>The add-on is on its way to the Chrome Web Store. Until then, audio files you import play here without it.</p>
+            <div className="welcome-actions">
+              <button type="button" className="ink-btn ink-solid welcome-btn" data-testid="add-on-later" onClick={() => setDismissed(true)}>OK</button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

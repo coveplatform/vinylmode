@@ -6,3 +6,4 @@ playwright-report
 .vinyl-browser
 .claude/
 .env*
+extension-build/

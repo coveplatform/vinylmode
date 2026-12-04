@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy: Vinyl Mode add-on</title>
+<style>
+  body { margin: 0; background: #e9e7f0; color: #26215a; font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 32px 0 6px; }
+  p, li { color: #3b366b; }
+  .date { color: #6d6899; font-size: 14px; }
+  a { color: #5a52d6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy: Vinyl Mode add-on</h1>
+  <p class="date">Last updated 4 December 2026</p>
+
+  <p>The Vinyl Mode browser add-on lets the Vinyl Mode site (vinylmode.vercel.app) set the speed of Bandcamp's own embedded player, and save releases you choose to your Vinyl Mode crate. This page says exactly what it touches.</p>
+
+  <h2>What it collects</h2>
+  <p>Nothing. The add-on has no server, no analytics and no tracking. It does not send anything about you anywhere.</p>
+
+  <h2>What it reads</h2>
+  <ul>
+    <li><strong>In Bandcamp's embedded player</strong>, while it is shown on the Vinyl Mode site: the current play position, the track length, whether it is paused, and the track title. These go only to the Vinyl Mode page open in the same browser, so its decks can follow the player.</li>
+    <li><strong>On a Bandcamp release page</strong>, only when you press Add to Vinyl: the release's public title, artist, label, cover image link and page link.</li>
+  </ul>
+  <p>It never reads, copies, downloads or records any audio.</p>
+
+  <h2>What it stores</h2>
+  <p>Releases you add wait in your browser's own extension storage until the Vinyl Mode site picks them up, then they are cleared. Your crate itself lives in your browser on the Vinyl Mode site. Nothing is stored on any server.</p>
+
+  <h2>What it changes</h2>
+  <p>On Bandcamp's embedded player shown on the Vinyl Mode site, it sets playback speed, play, pause, mute and position, as the decks ask. On release pages it adds an Add to Vinyl button. It does not run on any other site.</p>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>storage</strong>: holds releases you added until the Vinyl Mode site collects them.</li>
+    <li><strong>Bandcamp pages</strong>: the embedded player (to set its speed) and release pages (for the Add to Vinyl button).</li>
+    <li><strong>vinylmode.vercel.app</strong>: to tell the site the add-on is installed and hand over releases you added.</li>
+  </ul>
+
+  <h2>Not affiliated with Bandcamp</h2>
+  <p>Vinyl Mode is an independent project. It is not made, endorsed or supported by Bandcamp.</p>
+
+  <h2>Contact</h2>
+  <p>Questions go to the project's issue tracker: <a href="https://github.com/coveplatform/vinylmode/issues">github.com/coveplatform/vinylmode/issues</a>.</p>
+</main>
+</body>
+</html>

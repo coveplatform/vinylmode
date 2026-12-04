@@ -29,6 +29,12 @@ export function App() {
   const [fileOver, setFileOver] = useState(false);
   useKeyboard();
 
+  // Where the browser allows it (an installed web app, or full screen), hold the phone in portrait.
+  useEffect(() => {
+    const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+    void orientation?.lock?.('portrait').catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     let stopListening = () => {};
     let live = true;
@@ -85,6 +91,14 @@ export function App() {
           </button>
         </div>
       </header>
+
+      <div className="rotate-note" role="alert">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="7" y="2.5" width="10" height="19" rx="2" />
+          <path d="M11 18.5h2" />
+        </svg>
+        <p>Turn your phone upright. The decks are made for portrait.</p>
+      </div>
 
       {view === 'freestyle' && <Booth />}
       {view === 'academy' && <AcademyView />}

@@ -178,7 +178,7 @@ export function Turntable({ id }: { id: DeckId }) {
   const onBandcamp = track?.source === 'external-discovery' && !!track.embedAlbumId;
 
   return (
-    <section className={`deck-unit rec rec-${id} ${over ? 'deck-over' : ''} ${solo && solo !== id ? 'rec-muted' : ''}`} aria-label={`Deck ${id}`} data-testid={`deck-${id}`} onDragOver={onDragOver} onDragLeave={() => setOver(false)} onDrop={onDrop}>
+    <section className={`deck-unit rec rec-${id} ${over ? 'deck-over' : ''} ${solo && solo !== id ? 'rec-muted' : ''}`} aria-label={`Deck ${id}`} data-testid={`deck-${id}`} data-deck-drop={id} onDragOver={onDragOver} onDragLeave={() => setOver(false)} onDrop={onDrop}>
       <header className="rec-head">
         <div className="deck-title">
           {deck.loading ? (

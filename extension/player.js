@@ -1,7 +1,8 @@
 // Runs inside Bandcamp's embedded player. It changes the speed of the player's
 // own audio element and reports where it is. It never reads or sends the audio.
 (() => {
-  const APP_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+  // The Vinyl Mode site, and a copy running on this computer. No other page can steer the player.
+  const APP_ORIGIN = /^(https:\/\/vinylmode\.vercel\.app|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
   const audio = () => document.querySelector('audio');
   let origin = null;
   // Play, pause and seek that the app asked for. Anything else came from a person using the player.

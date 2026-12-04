@@ -13,6 +13,8 @@ const muted: Record<DeckId, boolean> = { A: false, B: false };
 type TrackInfo = { duration: number; title: string };
 
 const BRIDGE_VERSION = '3';
+/** The add-on's Chrome Web Store page. Empty until it is published; then the install prompt is one button. */
+export const ADDON_STORE_URL = '';
 const SILENCE_RATE = 1000;
 /** Length of the silent record until the player reports the real one. */
 export const UNKNOWN_LENGTH = 1200;

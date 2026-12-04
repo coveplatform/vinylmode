@@ -415,40 +415,18 @@ select { color: inherit; }
   .app-fit .rec-time { display: none; }
 }
 
-/* Short, wide screens (a phone on its side): controls move into a column beside
-   the record, so the record keeps the height it needs. */
-@media (max-height: 520px) and (min-width: 560px) {
-  .app-fit .topbar { height: 40px; }
-  .app-fit .booth.booth { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 10px; padding: 4px 10px 6px; }
-  .app-fit .crate-search, .app-fit .crate-bandcamp { display: none; }
-  .app-fit .rec {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas: 'head head' 'bar bar' 'body controls'; column-gap: 10px;
-    padding: 8px 12px 10px; border-radius: 16px;
-  }
-  .app-fit .rec-head { grid-area: head; min-height: 0; gap: 8px; }
-  .app-fit .trackbar { grid-area: bar; margin-top: 2px; height: 16px; }
-  .app-fit .rec-body { grid-area: body; margin-top: 4px; grid-template-columns: 1fr 40px; gap: 8px; }
-  .app-fit .rec-controls { grid-area: controls; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; margin: 4px 0 0; padding: 0 0 0 10px; border-top: 0; border-left: 1px solid rgb(var(--shade) / 0.1); }
-  .app-fit .rec-spacer, .app-fit .rec-muted-note, .app-fit .rec-time, .app-fit .pitch-scale, .app-fit .rec-source p { display: none; }
-  .app-fit .rec-play { width: 100%; height: 32px; }
-  .app-fit .rec-btn, .app-fit .rec .nudge-btn { height: 28px; padding: 0 8px; font-size: 12px; min-width: 0; }
-  .app-fit .rec .deck-nudge .nudge-btn { flex: 1; }
-  .app-fit .rec .deck-title strong { font-size: 14px; }
-  .app-fit .rec .deck-title span { font-size: 11px; }
-  .app-fit .rec-tempo { flex-direction: row; align-items: center; gap: 6px; }
-  .app-fit .rec-bpm > span { font-size: 16px; }
-  .app-fit .rec-tap { height: 26px; min-width: 48px; }
-  .app-fit .rec .pitch-section { width: 40px; gap: 4px; }
-  .app-fit .rec .fader-slot, .app-fit .rec .fader-vertical .fader-cap { left: 50%; }
-  .app-fit .rec .fader-vertical .fader-cap { width: 32px; height: 18px; }
-  .app-fit .rec-pitch { min-width: 0; font-size: 10px; padding: 1px 3px; }
-  .app-fit .crate-actions, .app-fit .sleeve-marks, .app-fit .sleeve-links, .app-fit .crate-sleeve-text { display: none; }
-  .app-fit .crate-tools { flex-wrap: nowrap; padding: 0 10px; }
-  .app-fit .crate-row { padding: 4px 10px 0; gap: 8px; }
-  .app-fit .crate-sleeve, .app-fit .crate-sleeve .sleeve-art { width: 52px; }
-  .app-fit .crate-sleeve .sleeve-art { height: 52px; }
-  .app-fit .sleeve-load { top: 26px; }
-  .app-fit .sleeve-load button { width: 22px; height: 20px; font-size: 10px; }
-  .app-fit .crate-dock { padding: 2px 0 6px; }
+/* Touch drag from the shelf: a sideways swipe scrolls the shelf, an upward slide lifts the sleeve. */
+.crate-sleeve, .crate-sleeve * { touch-action: pan-x; }
+.sleeve-ghost { position: fixed; left: 0; top: 0; z-index: 50; width: 72px !important; height: 72px !important; pointer-events: none; opacity: 0.92;
+  border-radius: 4px; overflow: hidden; box-shadow: 0 14px 28px -8px rgb(0 0 0 / 0.45); }
+.sleeve-ghost .sleeve-disc { display: none; }
+.touch-dragging, .touch-dragging * { user-select: none; -webkit-user-select: none; }
+.rec[data-drop-target] { outline: 3px solid var(--deck-accent); outline-offset: 3px; }
+
+/* Phones are portrait only. Turned sideways, the booth asks to be turned back. */
+.rotate-note { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .rotate-note { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: var(--page); color: var(--ink); font-size: 16px; text-align: center; padding: 24px; }
+  .rotate-note svg { width: 54px; height: 54px; }
 }

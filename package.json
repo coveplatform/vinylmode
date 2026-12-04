@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "bandcamp": "node scripts/open-with-bandcamp.mjs",
+    "pack:extension": "node scripts/pack-extension.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src e2e",
     "test": "vitest run",
